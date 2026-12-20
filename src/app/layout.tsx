@@ -23,10 +23,10 @@ const compartilhar = {
   description: "Na Tristeza, Zona Sul de Porto Alegre. Perfis, fitas, spots e lustres. Orçamento pelo WhatsApp.",
 };
 const imagemCompartilhar = {
-  url: "/og-poaled.jpg",
+  url: "/og-poaled-v2.jpg",
   width: 1200,
   height: 630,
-  alt: "PoaLed: luminária acesa sobre o título Projeto de iluminação e loja de LED",
+  alt: "Logo PoaLed iluminado por uma luminária acesa. Projeto de iluminação e loja de LED em Porto Alegre",
 };
 
 export const metadata: Metadata = {

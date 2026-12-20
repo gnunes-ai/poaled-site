@@ -19,7 +19,7 @@ export function DadosEstruturados() {
         description:
           "Loja de iluminação LED e projetos de luz para casas, fachadas, jardins e espaços comerciais, na Zona Sul de Porto Alegre.",
         url: SITE_URL,
-        image: `${SITE_URL}/og-poaled.jpg`,
+        image: `${SITE_URL}/og-poaled-v2.jpg`,
         telephone: "+55 51 3015-5955",
         address: {
           "@type": "PostalAddress",
