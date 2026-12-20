@@ -4,12 +4,15 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   AMBIENTES,
+  COR_DA_LUZ,
   EVENTO_ABRIR_PROJETO,
   LIMITE_MEDIDAS,
   LIMITE_OBSERVACOES,
   abrirMeuProjeto,
   alternar,
   atualizarProjeto,
+  luzDoAmbiente,
+  luzDoProjeto,
   mensagemDoProjeto,
   nomeDaTemperatura,
   projetoTemAlgo,
@@ -183,6 +186,8 @@ export function MeuProjeto() {
   };
 
   const refs = p.referencias.map((s) => obras.find((o) => o.slug === s)!).filter(Boolean);
+  const luz = luzDoProjeto(p);
+  const variosAmbientes = p.ambientes.length >= 2;
   const nomesProdutos = p.produtos.map((id) => categorias.find((c) => c.id === id)?.nome).filter(Boolean);
 
   return (
@@ -275,15 +280,56 @@ export function MeuProjeto() {
 
           <section className="projeto__bloco" data-bloco="temperatura">
             <h3>Iluminação preferida</h3>
+            {/* Com vários ambientes: uma escolha vale para todos e, abaixo, cada um pode ter a sua */}
+            {variosAmbientes ? (
+              <p className="projeto__luz-dica">Escolha uma luz para todos ou ajuste cada ambiente.</p>
+            ) : null}
+            {variosAmbientes ? <p className="projeto__luz-nome">Todos os ambientes</p> : null}
             <Escolhas
-              rotulo="Temperatura de cor"
+              rotulo={variosAmbientes ? "Temperatura de cor para todos os ambientes" : "Temperatura de cor"}
               itens={[
                 ...faixasTemperatura.map((f) => ({ valor: String(f.k), texto: `${f.k} K · ${f.nome}` })),
                 { valor: "nao-sei", texto: "Ainda não sei" },
               ]}
-              marcado={(v) => (v === "nao-sei" ? p.temperatura === null : p.temperatura === Number(v))}
-              aoTocar={(v) => atualizarProjeto((x) => ({ ...x, temperatura: v === "nao-sei" ? null : Number(v) }))}
+              // Ambientes com luzes diferentes: nenhuma opção geral fica marcada
+              marcado={(v) => luz.tipo === "unica" && (v === "nao-sei" ? luz.k === null : luz.k === Number(v))}
+              aoTocar={(v) =>
+                atualizarProjeto((x) => ({ ...x, temperatura: v === "nao-sei" ? null : Number(v), luzPorAmbiente: {} }))
+              }
             />
+            {variosAmbientes ? (
+              <ul className="projeto__luzes">
+                {p.ambientes.map((a) => {
+                  const k = luzDoAmbiente(p, a);
+                  const escolher = (valor: number | null) =>
+                    atualizarProjeto((x) => ({ ...x, luzPorAmbiente: { ...x.luzPorAmbiente, [a]: valor } }));
+                  return (
+                    <li key={a} className="projeto__luz">
+                      <p className="projeto__luz-nome" aria-hidden="true">
+                        {a}
+                      </p>
+                      <div className="projeto__escolhas projeto__escolhas--luz" role="group" aria-label={`Luz para ${a}`}>
+                        {faixasTemperatura.map((f) => (
+                          <button
+                            key={f.k}
+                            type="button"
+                            aria-pressed={k === f.k}
+                            aria-label={`${f.k} K, ${f.nome}`}
+                            onClick={() => escolher(f.k)}
+                          >
+                            <span className="projeto__ponto" style={{ background: COR_DA_LUZ[f.k] }} aria-hidden="true" />
+                            {f.k}
+                          </button>
+                        ))}
+                        <button type="button" aria-pressed={k === null} onClick={() => escolher(null)}>
+                          Não sei
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </section>
 
           <section className="projeto__bloco" data-bloco="produtos">
@@ -330,7 +376,13 @@ export function MeuProjeto() {
               </div>
               <div>
                 <dt>Iluminação</dt>
-                <dd>{p.temperatura ? nomeDaTemperatura(p.temperatura) : "Ainda não sei"}</dd>
+                <dd>
+                  {luz.tipo === "varia"
+                    ? luz.ambientes.map((x) => `${x.ambiente}: ${x.k ? `${x.k} K` : "ainda não sei"}`).join(" · ")
+                    : luz.k
+                      ? nomeDaTemperatura(luz.k)
+                      : "Ainda não sei"}
+                </dd>
               </div>
               <div>
                 <dt>Produtos</dt>

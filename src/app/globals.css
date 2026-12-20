@@ -773,6 +773,18 @@ a.faixa__item:hover {
   width: var(--cupula);
   margin-left: calc(var(--cupula) / -2);
   transform-origin: 50% 0;
+  /* A luminária é um interruptor: toque duplo, toque longo ou clique duplo nunca selecionam (fundo azul),
+     não abrem o menu de imagem do celular e não dão zoom; cada toque só liga ou desliga */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.luminaria * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .luminaria__fio {
   display: block;
@@ -875,7 +887,7 @@ a.faixa__item:hover {
 /* Entrada da abertura em CSS: começa na primeira pintura da página, sem esperar o JavaScript
    carregar. Mesmos movimentos de antes: palavras sobem, subtítulo e botões surgem, luminária desce */
 .entra-palavra {
-  animation: entra-palavra 0.68s var(--curva) both;
+  animation: entra-palavra 0.95s var(--curva) both;
 }
 @keyframes entra-palavra {
   from {
@@ -883,7 +895,7 @@ a.faixa__item:hover {
   }
 }
 .entra-sobe {
-  animation: entra-sobe 0.55s var(--curva) 0.28s both;
+  animation: entra-sobe 0.8s var(--curva) 0.45s both;
 }
 @keyframes entra-sobe {
   from {
@@ -893,7 +905,10 @@ a.faixa__item:hover {
   }
 }
 .entra-nitido {
-  animation: entra-nitido 0.55s var(--curva) 0.36s both;
+  animation: entra-nitido 0.8s var(--curva) 0.6s both;
+}
+.abertura__envie.entra-nitido {
+  animation-delay: 0.72s;
 }
 @keyframes entra-nitido {
   from {
@@ -903,7 +918,7 @@ a.faixa__item:hover {
 }
 /* Mola da descida; ao terminar, o balanço (rotate inline do Motion) volta a valer */
 .entra-luminaria {
-  animation: entra-luminaria 1.2s 0.05s backwards;
+  animation: entra-luminaria 1.65s 0.05s backwards;
 }
 @keyframes entra-luminaria {
   0% {
@@ -2199,6 +2214,49 @@ html:has(dialog[open]) {
 .projeto__limpar:focus-visible {
   outline: 2px solid var(--amarelo);
   outline-offset: 2px;
+}
+/* Luz de cada ambiente (só com 2 ou mais ambientes): uma linha por ambiente, cinco opções iguais */
+.projeto__luz-dica {
+  margin: -0.2rem 0 0.95rem;
+  color: rgb(236 233 225 / 0.68);
+  font-size: 0.88rem;
+}
+.projeto__luz-nome {
+  margin: 0 0 0.45rem;
+  color: rgb(236 233 225 / 0.8);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.projeto__luzes {
+  display: grid;
+  gap: 0.95rem;
+  margin: 1.1rem 0 0;
+  padding: 1.05rem 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+  list-style: none;
+}
+.projeto__escolhas--luz {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.projeto__escolhas--luz button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  min-width: 0;
+  padding: 0.4em 0.2em;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.projeto__ponto {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22);
 }
 .projeto__refs {
   display: grid;
@@ -4025,18 +4083,6 @@ html:has(dialog[open]) {
   outline-offset: 2px;
 }
 
-/* Com o convite na tela, os flutuantes saem (as mesmas ações estão na ficha) */
-html[data-convite-visivel] .projeto-flutuante.is-visivel {
-  opacity: 0;
-  transform: translateY(14px);
-  pointer-events: none;
-  visibility: hidden;
-}
-html[data-convite-visivel] .barra-whatsapp {
-  filter: opacity(0);
-  pointer-events: none;
-  visibility: hidden;
-}
 .barra-whatsapp {
   transition:
     box-shadow 0.3s,
@@ -4044,9 +4090,8 @@ html[data-convite-visivel] .barra-whatsapp {
     visibility 0.3s;
 }
 
-/* Atalho sobre um botão ou link da página (RecolheFlutuantes), ou com diálogo/menu aberto: recolhe.
+/* Os atalhos ficam fixos; só saem com uma janela (tela cheia, Meu projeto) ou o menu aberto por cima.
    visibility tira do foco e do toque; o WhatsApp usa filter porque o motion controla a opacidade inline */
-.projeto-flutuante.is-visivel[data-recolhido],
 html:has(dialog[open]) .projeto-flutuante.is-visivel,
 html:has(#menu-celular) .projeto-flutuante.is-visivel {
   opacity: 0;
@@ -4054,7 +4099,6 @@ html:has(#menu-celular) .projeto-flutuante.is-visivel {
   pointer-events: none;
   visibility: hidden;
 }
-.barra-whatsapp[data-recolhido],
 html:has(dialog[open]) .barra-whatsapp,
 html:has(#menu-celular) .barra-whatsapp {
   filter: opacity(0);
@@ -4224,7 +4268,8 @@ a.rodape__logo:hover > .logo .logo__poa {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.5rem var(--margem);
+  /* Embaixo, a altura dos atalhos fixos: no fim da página nada fica escondido atrás deles */
+  padding: 1.5rem var(--margem) calc(6.5rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--linha-escura);
   color: var(--texto-claro-2);
   font-size: 0.85rem;
@@ -4271,7 +4316,7 @@ a.rodape__logo:hover > .logo .logo__poa {
 }
 
 /* Atalho do WhatsApp: botão redondo no canto inferior direito, só o ícone (o nome vai no aria-label).
-   Aparece depois da abertura e some perto do rodapé, no computador e no celular */
+   Aparece depois da abertura e fica fixo até o fim, no computador e no celular */
 .barra-whatsapp {
   position: fixed;
   right: 1.75rem;
@@ -4699,7 +4744,7 @@ a.rodape__logo:hover > .logo .logo__poa {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.2rem 1rem;
-    padding-block: 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    padding-block: 1.25rem calc(5.5rem + env(safe-area-inset-bottom));
     font-size: 0.82rem;
   }
   .rodape__base .rodape__topo {

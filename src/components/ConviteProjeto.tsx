@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import {
+  COR_DA_LUZ,
   abrirMeuProjeto,
   atualizarProjeto,
+  luzDoProjeto,
   mensagemDoProjeto,
   nomeDaTemperatura,
   projetoSuficiente,
   projetoTemAlgo,
+  projetoTemLuz,
   useMeuProjeto,
   type BlocoProjeto,
   type MeuProjeto,
@@ -20,13 +23,6 @@ import { IconeCoracao, PreviaMensagem } from "./MeuProjeto";
 import { IconeTelefone, IconeWhatsapp } from "./Icones";
 import { CURVA, Palavras, Surgir, useMenosMovimento } from "./anim";
 
-/** Cor de cada temperatura vendida (as mesmas âncoras do simulador) */
-const COR_DA_LUZ: Record<number, string> = {
-  2700: "rgb(255 160 55)",
-  3000: "rgb(255 194 104)",
-  4000: "rgb(255 238 214)",
-  6500: "rgb(200 224 252)",
-};
 /** Sem temperatura escolhida, a luz do projeto é um branco morno neutro */
 const LUZ_PADRAO = "rgb(255 214 160)";
 
@@ -42,7 +38,7 @@ function forcaDe(p: MeuProjeto) {
   const partes = [
     p.referencias.length > 0,
     p.ambientes.length > 0,
-    p.temperatura !== null,
+    projetoTemLuz(p),
     p.produtos.length > 0,
     Boolean(p.medidas.trim() || p.observacoes.trim()),
   ];
@@ -102,35 +98,25 @@ const ROTULO_FALTA: Record<Exclude<BlocoProjeto, "referencias">, string> = {
 export function ConviteProjeto() {
   const p = useMeuProjeto();
   const reduzir = useMenosMovimento();
-  const secao = useRef<HTMLElement>(null);
   const titulo = useRef<HTMLDivElement>(null);
   const aceso = useInView(titulo, { once: true, amount: 0.6 });
 
-  // Com a seção na tela, os botões flutuantes (Meu projeto e WhatsApp) saem: as mesmas ações estão aqui
-  useEffect(() => {
-    const el = secao.current;
-    if (!el) return;
-    const raiz = document.documentElement;
-    const obs = new IntersectionObserver(([e]) => raiz.toggleAttribute("data-convite-visivel", e.isIntersecting), {
-      rootMargin: "0px 0px -20% 0px",
-    });
-    obs.observe(el);
-    return () => {
-      obs.disconnect();
-      raiz.removeAttribute("data-convite-visivel");
-    };
-  }, []);
-
   const estado = estadoDe(p);
   const forca = forcaDe(p);
-  const luz = p.temperatura ? COR_DA_LUZ[p.temperatura] : LUZ_PADRAO;
+  // A lâmpada da ficha acende na luz do projeto (com luzes diferentes, na primeira escolhida)
+  const luzProjeto = luzDoProjeto(p);
+  const kDaFicha = luzProjeto.tipo === "unica" ? luzProjeto.k : (luzProjeto.ambientes.find((a) => a.k !== null)?.k ?? null);
+  const luz = kDaFicha ? COR_DA_LUZ[kDaFicha] : LUZ_PADRAO;
   const refs = p.referencias.map((s) => obras.find((o) => o.slug === s)).filter((o) => o !== undefined);
   const nomesProdutos = p.produtos.map((id) => categorias.find((c) => c.id === id)?.nome).filter((n) => n !== undefined);
   const detalhes = [p.medidas.trim(), p.observacoes.trim()].filter(Boolean).join(" · ");
 
   const linhas: { bloco: BlocoProjeto; rotulo: string; valor: string }[] = [];
   if (p.ambientes.length) linhas.push({ bloco: "ambientes", rotulo: "Ambientes", valor: juntar(p.ambientes) });
-  if (p.temperatura) linhas.push({ bloco: "temperatura", rotulo: "Luz", valor: nomeDaTemperatura(p.temperatura) });
+  if (luzProjeto.tipo === "varia") {
+    const valor = luzProjeto.ambientes.map((a) => `${a.ambiente}: ${a.k ? `${a.k} K` : "ainda não sei"}`).join(" · ");
+    linhas.push({ bloco: "temperatura", rotulo: "Luz", valor });
+  } else if (luzProjeto.k) linhas.push({ bloco: "temperatura", rotulo: "Luz", valor: nomeDaTemperatura(luzProjeto.k) });
   if (nomesProdutos.length) linhas.push({ bloco: "produtos", rotulo: "Produtos", valor: juntar(nomesProdutos) });
   if (detalhes) linhas.push({ bloco: "detalhes", rotulo: "Detalhes", valor: detalhes });
   const faltam = (Object.keys(ROTULO_FALTA) as (keyof typeof ROTULO_FALTA)[]).filter(
@@ -146,7 +132,6 @@ export function ConviteProjeto() {
 
   return (
     <section
-      ref={secao}
       id="meu-projeto"
       className={`convite${aceso ? " is-aceso" : ""}`}
       aria-labelledby="titulo-convite"

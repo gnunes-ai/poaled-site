@@ -10,7 +10,6 @@ import { Rodape } from "@/components/Rodape";
 import { ConviteProjeto } from "@/components/ConviteProjeto";
 import { BarraWhatsapp } from "@/components/BarraWhatsapp";
 import { MeuProjeto } from "@/components/MeuProjeto";
-import { RecolheFlutuantes } from "@/components/RecolheFlutuantes";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
 
 export default function Home() {
@@ -33,7 +32,6 @@ export default function Home() {
       <Rodape />
       <BarraWhatsapp />
       <MeuProjeto />
-      <RecolheFlutuantes />
       <DadosEstruturados />
     </>
   );

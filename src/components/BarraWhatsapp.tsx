@@ -6,14 +6,14 @@ import { mensagens, whatsapp } from "@/lib/site";
 import { IconeWhatsapp } from "./Icones";
 import { CURVA } from "./anim";
 
-/** Atalho fixo (botão redondo no canto inferior direito): aparece depois da abertura e some perto do rodapé. */
+/** Atalho fixo (botão redondo no canto inferior direito): aparece depois da abertura e fica até o fim da página. */
 export function BarraWhatsapp() {
   const { scrollY } = useScroll();
   const [visivel, setVisivel] = useState(false);
 
+  // Na abertura o botão grande de orçamento já está na tela; dali em diante o atalho fica fixo
   useMotionValueEvent(scrollY, "change", (y) => {
-    const fim = document.documentElement.scrollHeight - window.innerHeight - 900;
-    setVisivel(y > window.innerHeight * 0.8 && y < fim);
+    setVisivel(y > window.innerHeight * 0.8);
   });
 
   return (

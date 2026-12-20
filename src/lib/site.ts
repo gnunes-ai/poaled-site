@@ -92,7 +92,7 @@ export const mensagens = {
     `Olá! Vim pelo site da PoaLed. Estou pensando em luz de ${k} K (${nome.toLowerCase()}) e queria ajuda para escolher a fita, lâmpada ou luminária certa.`,
   procura: "Olá! Vim pelo site da PoaLed e procuro um produto que não encontrei no site. Posso mandar uma foto ou a medida?",
   profissional:
-    "Olá! Sou profissional (arquitetura/engenharia/obra) e quero enviar um projeto para a PoaLed consultar modelos, medidas e disponibilidade.",
+    "Olá! Vim pelo site da PoaLed. Sou profissional de arquitetura, engenharia ou obra e quero enviar um projeto para consultar modelos, medidas e disponibilidade.",
   visita: "Olá! Quero visitar a loja da PoaLed e tenho uma dúvida antes de ir.",
 };
 

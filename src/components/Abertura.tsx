@@ -420,8 +420,8 @@ export function Abertura() {
           id="titulo-abertura"
           como="h1"
           imediato
-          atraso={0.1}
-          intervalo={0.045}
+          atraso={0.15}
+          intervalo={0.065}
           className="abertura__titulo"
           partes={["Projeto de", { texto: "iluminação", classe: "contorno" }, "e loja de", { texto: "LED", classe: "aceso" }]}
         />
@@ -445,7 +445,7 @@ export function Abertura() {
         <p className="abertura__envie entra-nitido">Mande uma foto do local ou a planta pelo WhatsApp.</p>
       </div>
 
-      <Surgir className="abertura__rolar" atraso={0.9} y={10}>
+      <Surgir className="abertura__rolar" atraso={1.3} y={10}>
         <a href="#obras">
           <span className="abertura__trilho" aria-hidden="true">
             <span />
