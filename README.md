@@ -32,7 +32,7 @@ O site foi pensado para responder isso antes da conversa e entregar à loja um p
 
 **Simulador de temperatura de cor.** Arrastando a régua, ou a própria foto, o visitante vê o mesmo ambiente de 2700 K a 6500 K, renderizado em WebGL. Ao soltar, a régua desliza até a temperatura vendida mais próxima. A temperatura escolhida vai para o projeto do cliente.
 
-**Meu projeto de iluminação.** O visitante monta o pedido enquanto navega: obras de referência, temperatura, produtos, ambientes, medidas e observações. No final, o site gera uma mensagem de WhatsApp completa e legível, que pode ser conferida antes do envio. Não há cadastro. O projeto fica salvo no próprio aparelho.
+**Meu projeto de iluminação.** O visitante monta o pedido enquanto navega: obras de referência, ambientes, a luz de cada ambiente, produtos, medidas e observações. No final, o site gera uma mensagem de WhatsApp completa e legível, que pode ser conferida antes do envio. Não há cadastro. O projeto fica salvo no próprio aparelho.
 
 <p>
   <img src="docs/capturas/celular-abertura.jpg" alt="Abertura no celular" width="32%">
@@ -42,13 +42,12 @@ O site foi pensado para responder isso antes da conversa e entregar à loja um p
 ## Decisões de engenharia
 
 - **Sem backend, de propósito.** O site é estático e não guarda dados pessoais, então não há custo de servidor nem superfície de ataque. O pedido sai pelo canal que a loja já usa, o WhatsApp.
-- **Celular primeiro.** Botões com área de toque mínima de 44 px e um detector que recolhe os botões flutuantes quando eles cobririam outro controle. Há um layout próprio para celular deitado.
+- **Celular primeiro.** Botões com área de toque mínima de 44 px e atalhos fixos de WhatsApp e do projeto, com respiro no fim da página para não cobrirem nada. Há um layout próprio para celular deitado.
 - **Acessibilidade.** Todos os controles funcionam pelo teclado, com foco visível e rótulos para leitor de tela. A régua anda entre as temperaturas vendidas pelas setas. Quem prefere menos movimento recebe as animações reduzidas.
 - **Desempenho.**
   - As imagens são responsivas, via `next/image`.
   - O WebGL do simulador só carrega quando a seção se aproxima.
   - As animações usam apenas `transform` e `opacity`.
-  - Nos quadros de rolagem, o detector de sobreposição custa cerca de 1 ms.
 - **SEO e busca por IA.**
   - Dados estruturados `LocalBusiness` com endereço, horário, categorias e serviços, só com informação visível na página.
   - Sitemap com as imagens das obras, Open Graph e região geográfica.
