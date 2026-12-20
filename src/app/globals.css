@@ -38,6 +38,9 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  /* Sem o retângulo cinza que o celular pinta por um instante em todo link e botão tocado.
+     O retorno do toque fica com cada componente (escala, cor) e o foco do teclado continua visível */
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -1170,7 +1173,17 @@ a.faixa__item:hover {
   border: 0;
   background: none;
   cursor: grab;
-  touch-action: none;
+  /* O arraste do Motion grava "pan-x" no estilo: aqui vale "none", e puxar nunca rola a página */
+  touch-action: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Área de pegar maior que o puxador (inclui o fio logo acima): o dedo não precisa acertar os 14 px dele */
+.cordinha__puxador::after {
+  content: "";
+  position: absolute;
+  inset: -34px -16px -16px;
 }
 .cordinha__puxador:active {
   cursor: grabbing;

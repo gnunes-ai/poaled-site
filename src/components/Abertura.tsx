@@ -155,6 +155,20 @@ export function Abertura() {
     return () => obs.disconnect();
   }, []);
 
+  // Puxar a cordinha nunca arrasta a página junto: um toque que começou nela não rola a tela.
+  // (touch-action: none já cuida disso; este bloqueio cobre navegadores que ainda rolam mesmo assim.
+  // Só o movimento é bloqueado: o toque simples continua virando clique e acende a luz.)
+  const cordinha = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = cordinha.current;
+    if (!el) return;
+    const segurar = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchmove", segurar, { passive: false });
+    return () => el.removeEventListener("touchmove", segurar);
+  }, []);
+
   // A abertura sempre começa com a luz apagada (e com a dica)
   useEffect(() => {
     acesaAgora.current = false;
@@ -365,7 +379,7 @@ export function Abertura() {
           {queimada && !reduzir ? <Estouro dados={queimada} /> : null}
           <span className="luminaria__halo" aria-hidden="true" />
 
-          <div className="cordinha">
+          <div ref={cordinha} className="cordinha">
             <motion.span className="cordinha__fio" style={{ height: altura }} aria-hidden="true" />
             <motion.button
               type="button"
